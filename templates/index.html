@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SalesCast Analytics Dashboard</title>
+  <meta name="description" content="AI-powered sales forecasting system."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Navbar ─── */
+    .navbar {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 1.2rem;
+    }
+
+    .brand-name {
+      font-size: 1.25rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em;
+    }
+
+    .nav-badge {
+      background-color: var(--success-light);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    /* ─── Hero Section ─── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 60px 32px 100px;
+      color: white;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      font-size: 1.1rem; color: rgba(255,255,255,0.8); max-width: 600px; margin: 0 auto 32px;
+    }
+
+    .controls-bar {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      gap: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    .control-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 4px 12px;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .control-group:last-of-type { border-right: none; }
+
+    .control-group label {
+      font-size: 0.7rem; text-transform: uppercase; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;
+    }
+
+    .control-group select, .control-group input {
+      border: none; outline: none; font-family: var(--font-family); font-size: 1rem;
+      font-weight: 500; color: var(--text-main); background: transparent; width: 100%; cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      border: none; border-radius: 8px;
+      padding: 0 24px; font-weight: 600; font-size: 0.95rem;
+      cursor: pointer; transition: background-color 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-primary:hover { background-color: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* ─── Main Content Layout ─── */
+    .container {
+      max-width: 1200px; margin: -50px auto 60px; padding: 0 24px;
+      width: 100%;
+    }
+
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { 
+      .grid-4 { grid-template-columns: 1fr; }
+      .controls-bar { flex-direction: column; }
+      .control-group { border-right: none; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+      .btn-primary { padding: 16px; margin-top: 8px; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-label {
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem; font-weight: 700; color: var(--text-main); line-height: 1.2;
+    }
+
+    .stat-desc {
+      font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;
+    }
+
+    /* ─── Chart Section ─── */
+    .chart-container { margin-bottom: 24px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .chart-title { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+    .chart-wrapper { height: 380px; width: 100%; position: relative; }
+
+    /* ─── Split Grid (Forecast & Metrics) ─── */
+    .grid-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) { .grid-split { grid-template-columns: 1fr; } }
+
+    .section-title {
+      font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color); color: var(--text-main);
+    }
+
+    /* Forecast Table */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 16px; text-align: left; font-size: 0.9rem; border-bottom: 1px solid var(--border-color); }
+    th { font-weight: 600; color: var(--text-muted); background: #f9fafb; text-transform: uppercase; font-size: 0.75rem; }
+    tr:last-child td { border-bottom: none; }
+    .td-date { font-weight: 500; color: var(--text-main); }
+    .td-value { font-weight: 600; color: var(--primary); text-align: right; }
+    .td-bar-cell { width: 40%; }
+    .bar-bg { background: var(--bg-color); height: 6px; border-radius: 4px; width: 100%; overflow: hidden; }
+    .bar-fill { background: var(--primary); height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+    /* Metric Rows */
+    .metric-box {
+      border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; transition: border-color 0.2s;
+    }
+    .metric-box:hover { border-color: var(--primary); }
+    .metric-box.is-best { background-color: var(--success-light); border-color: var(--success); }
+    
+    .mb-left { display: flex; flex-direction: column; gap: 4px; }
+    .mb-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+    .mb-badge {
+      display: inline-block; background: var(--success); color: white; font-size: 0.65rem;
+      padding: 2px 8px; border-radius: 4px; font-weight: 700; text-transform: uppercase; align-self: flex-start;
+    }
+    .mb-right { text-align: right; }
+    .mb-val { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+    .mb-lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+    /* ─── Static Plots ─── */
+    .plots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .plots-grid { grid-template-columns: 1fr; } }
+    .plot-img { width: 100%; border-radius: 8px; border: 1px solid var(--border-color); display: block; }
+    .plot-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-align: center; margin-top: 12px; }
+
+    /* ─── Loader Spinner ─── */
+    .spinner {
+      display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Placeholder State */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .empty-icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <div class="brand-name">SalesCast</div>
+    </div>
+    <div class="nav-badge">Live System Active</div>
+  </nav>
+
+  <!-- Hero Section & Controls -->
+  <header class="hero">
+    <h1>Sales Forecasting Engine</h1>
+    <p>Advanced predictive analytics using ARIMA, Linear Regression, and LSTM deep learning models on real-time market data.</p>
+    
+    <div class="controls-bar">
+      <div class="control-group">
+        <label>Ticker Symbol</label>
+        <select id="ticker-select">
+          <option value="WMT" selected>WMT (Walmart)</option>
+          <option value="AMZN">AMZN (Amazon)</option>
+          <option value="TGT">TGT (Target)</option>
+          <option value="COST">COST (Costco)</option>
+          <option value="HD">HD (Home Depot)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Forecast Horizon</label>
+        <input type="number" id="days-input" value="7" min="1" max="30" />
+      </div>
+      <button class="btn-primary" id="predict-btn" onclick="runForecast()">
+        <span id="btn-text">Run Forecast</span>
+        <div class="spinner" id="btn-spinner"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="container">
+    
+    <!-- Top Stats -->
+    <div class="grid-4">
+      <div class="card">
+        <div class="stat-label">Best Model</div>
+        <div class="stat-value" style="color: var(--primary);">{{ best_model }}</div>
+        <div class="stat-desc">Selected by lowest MAE</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Data Points Loaded</div>
+        <div class="stat-value">{{ data_points }}</div>
+        <div class="stat-desc">Historical trading days</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Start Date</div>
+        <div class="stat-value" style="font-size:1.3rem;">{{ date_range_start }}</div>
+        <div class="stat-desc">Training data start</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">End Date</div>
+        <div class="stat-value" style="font-size:1.3rem;">{{ date_range_end }}</div>
+        <div class="stat-desc">Last historical record</div>
+      </div>
+    </div>
+
+    <!-- Chart Card -->
+    <div class="card chart-container">
+      <div class="chart-header">
+        <div class="chart-title" id="chart-title-text">Volume Forecast Visualization</div>
+      </div>
+      <div class="chart-wrapper" id="chart-wrapper">
+        <div class="empty-state" id="chart-empty" style="padding-top: 100px;">
+          <div class="empty-icon">📈</div>
+          <p>Run a forecast to visualize the interactive chart.</p>
+        </div>
+        <canvas id="forecastChart" style="display:none;"></canvas>
+      </div>
+    </div>
+
+    <!-- Data Tables & Metrics -->
+    <div class="grid-split">
+      <!-- Left: Table -->
+      <div class="card">
+        <h2 class="section-title">Forecasted Values</h2>
+        <div id="table-empty" class="empty-state">
+          <p>Awaiting forecast generation...</p>
+        </div>
+        <div class="table-responsive" id="table-container" style="display: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Volume Indicator</th>
+                <th style="text-align:right;">Predicted Volume</th>
+              </tr>
+            </thead>
+            <tbody id="forecast-tbody">
+              <!-- Rows injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Metrics -->
+      <div class="card">
+        <h2 class="section-title">Model Benchmarks (Test Set)</h2>
+        <div id="metrics-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Static Analysis Plots -->
+    <div class="card">
+      <h2 class="section-title">Diagnostic Plots</h2>
+      <div class="plots-grid">
+        <div>
+          <img src="/static/plots/eda_analysis.png" class="plot-img" alt="EDA" />
+          <div class="plot-title">Exploratory Data Analysis</div>
+        </div>
+        <div>
+          <img src="/static/plots/model_comparison.png" class="plot-img" alt="Comparison" />
+          <div class="plot-title">Error Metrics Comparison</div>
+        </div>
+        <div>
+          <img src="/static/plots/actual_vs_predicted.png" class="plot-img" alt="Actual vs Predicted" />
+          <div class="plot-title">Actual vs Predicted Series</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    let chartInstance = null;
+
+    // Format numbers compactly
+    function fmt(num) {
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+      return num.toFixed(2);
+    }
+
+    // Load Metrics on start
+    async function initMetrics() {
+      try {
+        const r = await fetch('/model-info');
+        const d = await r.json();
+        const container = document.getElementById('metrics-container');
+        container.innerHTML = '';
+
+        for (const [name, metrics] of Object.entries(d.results)) {
+          const isBest = name === d.best_model;
+          container.innerHTML += `
+            <div class="metric-box ${isBest ? 'is-best' : ''}">
+              <div class="mb-left">
+                <div class="mb-name">${name}</div>
+                ${isBest ? '<div class="mb-badge">Top Performer</div>' : ''}
+              </div>
+              <div class="mb-right">
+                <div class="mb-val">${fmt(metrics.MAE)}</div>
+                <div class="mb-lbl">MAE</div>
+              </div>
+              <div class="mb-right">
+                <div class="mb-val">${fmt(metrics.RMSE)}</div>
+                <div class="mb-lbl">RMSE</div>
+              </div>
+              <div class="mb-right">
+                <div class="mb-val">${metrics.MAPE.toFixed(1)}%</div>
+                <div class="mb-lbl">MAPE</div>
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error("Failed to load metrics", err);
+      }
+    }
+
+    // Run Forecast
+    async function runForecast() {
+      const ticker = document.getElementById('ticker-select').value;
+      const days = parseInt(document.getElementById('days-input').value) || 7;
+      
+      const btn = document.getElementById('predict-btn');
+      const text = document.getElementById('btn-text');
+      const spinner = document.getElementById('btn-spinner');
+
+      btn.disabled = true;
+      text.style.display = 'none';
+      spinner.style.display = 'block';
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticker, days })
+        });
+        const data = await res.json();
+        
+        if (data.error) {
+          alert("Error: " + data.error);
+          return;
+        }
+
+        renderTable(data);
+        renderChart(data);
+      } catch (err) {
+        alert("Request failed. Ensure server is running.");
+      } finally {
+        btn.disabled = false;
+        text.style.display = 'inline';
+        spinner.style.display = 'none';
+      }
+    }
+
+    // Render Table
+    function renderTable(data) {
+      document.getElementById('table-empty').style.display = 'none';
+      document.getElementById('table-container').style.display = 'block';
+      
+      const tbody = document.getElementById('forecast-tbody');
+      tbody.innerHTML = '';
+      
+      const maxVal = Math.max(...data.forecast_values);
+
+      data.forecast_dates.forEach((date, i) => {
+        const val = data.forecast_values[i];
+        const pct = (val / maxVal) * 100;
+        const dObj = new Date(date);
+        const dateStr = dObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="td-date">${dateStr}</td>
+            <td class="td-bar-cell">
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="td-value">${Number(val).toLocaleString('en-US', {maximumFractionDigits:0})}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Render Chart.js
+    function renderChart(data) {
+      document.getElementById('chart-empty').style.display = 'none';
+      const canvas = document.getElementById('forecastChart');
+      canvas.style.display = 'block';
+
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = [...data.history_dates, ...data.forecast_dates];
+      const histData = data.history_values.slice();
+      const fcData = new Array(histData.length).fill(null);
+
+      // Link the lines
+      fcData[fcData.length - 1] = histData[histData.length - 1];
+      data.forecast_values.forEach(v => fcData.push(v));
+      data.forecast_dates.forEach(() => histData.push(null));
+
+      document.getElementById('chart-title-text').textContent = `${data.ticker} Volume Forecast (${data.forecast_dates.length} Days)`;
+
+      chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Historical',
+              data: histData,
+              borderColor: '#9ca3af', // Gray 400
+              backgroundColor: 'rgba(156, 163, 175, 0.1)',
+              fill: true,
+              tension: 0.2,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              borderWidth: 2
+            },
+            {
+              label: 'Forecast',
+              data: fcData,
+              borderColor: '#4f46e5', // Primary Indigo
+              backgroundColor: 'rgba(79, 70, 229, 0.1)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              borderWidth: 3,
+              borderDash: [5, 5]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: "'Inter', sans-serif" } } },
+            tooltip: {
+              backgroundColor: '#111827',
+              titleFont: { family: "'Inter', sans-serif" },
+              bodyFont: { family: "'Inter', sans-serif" },
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.dataset.label + ': ' + Number(ctx.parsed.y).toLocaleString(undefined, {maximumFractionDigits:0});
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 10, font: { family: "'Inter', sans-serif", size: 10 } }
+            },
+            y: {
+              border: { dash: [4, 4] },
+              grid: { color: '#f3f4f6' },
+              ticks: {
+                font: { family: "'Inter', sans-serif", size: 11 },
+                callback: function(val) { return (val / 1e6).toFixed(1) + 'M'; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize
+    initMetrics();
+  </script>
+</body>
+</html>
